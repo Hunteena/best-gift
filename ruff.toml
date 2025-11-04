@@ -1,0 +1,27 @@
+line-length = 120
+
+[lint]
+select = [
+    # pycodestyle
+    "E",
+    # Pyflakes
+    "F",
+    # pyupgrade
+    "UP",
+    # flake8-bugbear
+    "B",
+    # flake8-simplify
+    "SIM",
+    # isort
+    "I",
+]
+
+[lint.isort]
+known-first-party = ["domain"]
+case-sensitive = true
+
+[lint.per-file-ignores]
+"__init__.py" = ["E402"]
+
+[format]
+quote-style = "double"
