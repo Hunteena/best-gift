@@ -6,7 +6,7 @@ from domain.models import Gift, NotAvailable, NotFound, Reservation, User, Wishl
 def make_wishlist_and_reservation(gift_qty: int = 1, amount_to_reserve: int = 1):
     gift = Gift("gift", qty=gift_qty)
     giftgiver = User("giftgiver")
-    wishlist = Wishlist("wishlist")
+    wishlist = Wishlist(User("recipient"),"wishlist")
     wishlist.gifts.append(gift)
     wishlist.giftgivers.append(giftgiver)
     reservation = Reservation(gift=gift.id, giftgiver=giftgiver.reference, amount=amount_to_reserve)

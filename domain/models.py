@@ -57,26 +57,32 @@ class Gift:
 
 
 class Wishlist:
-    def __init__(self, title: str, date: datetime = None):
-        # self.user = user
+    def __init__(self, user: User, title: str, date: datetime = None):
+        self.user = user
         self.title = title
-        # self.date = date
+        self.date = date
         self.gifts: list[Gift] = []
         self.giftgivers: list[User] = []
 
+    def has_giftgiver(self, giftgiver: str) -> bool:
+        return giftgiver in (user.reference for user in self.giftgivers)
 
-def get_gift_for_reservation(reservation: Reservation, wishlists: list[Wishlist]) -> Gift:
-    for wishlist in wishlists:
-        if reservation.giftgiver not in (g.reference for g in wishlist.giftgivers):
-            continue
-        try:
-            return next(g for g in wishlist.gifts if reservation.gift == g.id)
-        except StopIteration:
-            continue
-    else:
-        raise NotFound()
+    def get_gift(self, gift: str) -> Gift | None:
+        for g in self.gifts:
+            if g.id == gift:
+                return g
+        return None
+
 
 def book(reservation: Reservation, wishlists: list[Wishlist]):
-    gift = get_gift_for_reservation(reservation, wishlists)
+    gift = None
+    for wishlist in wishlists:
+        if not wishlist.has_giftgiver(reservation.giftgiver):
+            continue
+        gift = wishlist.get_gift(reservation.gift)
+        break
 
-    gift.book(reservation)
+    if gift:
+        gift.book(reservation)
+    else:
+        raise NotFound
