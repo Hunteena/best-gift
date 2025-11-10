@@ -14,8 +14,8 @@ class User:
     reference: str
 
 
-@dataclasses.dataclass(frozen=True)
-class Reservation:
+@dataclasses.dataclass(unsafe_hash=True)
+class ReservationRequest:
     gift: str
     giftgiver: str
     amount: int
@@ -27,19 +27,19 @@ class Gift:
         self.name = name
         self.description = description
         self.qty = qty
-        self._reservations: set[Reservation] = set()
+        self._reservations: set[ReservationRequest] = set()
 
     @property
     def available_for_reservation(self) -> int:
         return self.qty - sum(r.amount for r in self._reservations)
 
-    def _get_giftgiver_reservation(self, giftgiver: str) -> Reservation | None:
+    def _get_giftgiver_reservation(self, giftgiver: str) -> ReservationRequest | None:
         for r in self._reservations:
             if r.giftgiver == giftgiver:
                 return r
         return None
 
-    def book(self, reservation: Reservation):
+    def book(self, reservation: ReservationRequest):
         existing_reservation = self._get_giftgiver_reservation(reservation.giftgiver)
         if existing_reservation:
             if existing_reservation == reservation:
@@ -55,10 +55,16 @@ class Gift:
         else:
             raise NotAvailable
 
+    def __eq__(self, other):
+        if not isinstance(other, Gift):
+            return False
+        return self.id == other.id
+
 
 class Wishlist:
     def __init__(self, user: User, title: str, date: datetime = None):
-        self.user = user
+        self.id = uuid.uuid4()
+        self.user_reference = user.reference
         self.title = title
         self.date = date
         self.gifts: list[Gift] = []
@@ -74,7 +80,7 @@ class Wishlist:
         return None
 
 
-def book(reservation: Reservation, wishlists: list[Wishlist]):
+def book(reservation: ReservationRequest, wishlists: list[Wishlist]):
     gift = None
     for wishlist in wishlists:
         if not wishlist.has_giftgiver(reservation.giftgiver):
