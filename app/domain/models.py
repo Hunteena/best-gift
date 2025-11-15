@@ -9,7 +9,7 @@ class NotAvailable(Exception):
 class NotFound(Exception):
     pass
 
-@dataclasses.dataclass(frozen=True)
+@dataclasses.dataclass(unsafe_hash=True)
 class User:
     reference: str
 
@@ -39,7 +39,7 @@ class Gift:
                 return r
         return None
 
-    def book(self, reservation: ReservationRequest):
+    def reserve(self, reservation: ReservationRequest):
         existing_reservation = self._get_giftgiver_reservation(reservation.giftgiver)
         if existing_reservation:
             if existing_reservation == reservation:
@@ -60,6 +60,12 @@ class Gift:
             return False
         return self.id == other.id
 
+    def __hash__(self):
+        return hash(self.id)
+
+    def __repr__(self) -> str:
+        return f"<Gift: {self.id} - {self.name}>"
+
 
 class Wishlist:
     def __init__(self, user: User, title: str, date: datetime = None):
@@ -67,21 +73,26 @@ class Wishlist:
         self.user_reference = user.reference
         self.title = title
         self.date = date
-        self.gifts: list[Gift] = []
-        self.giftgivers: list[User] = []
+        self.gifts: set[Gift] = set()
+        self.giftgivers: set[User] = set()
 
     def has_giftgiver(self, giftgiver: str) -> bool:
         return giftgiver in (user.reference for user in self.giftgivers)
 
     def get_gift(self, gift: str) -> Gift | None:
         for g in self.gifts:
-            if g.id == gift:
+            if str(g.id) == gift:
                 return g
         return None
 
+    def __repr__(self):
+        return f"<Wishlist: {self.gifts}, {self.giftgivers}>"
 
-def book(reservation: ReservationRequest, wishlists: list[Wishlist]):
+
+def reserve(reservation: ReservationRequest, wishlists: list[Wishlist]):
     gift = None
+    if not wishlists:
+        raise NotFound("No wishlists found")
     for wishlist in wishlists:
         if not wishlist.has_giftgiver(reservation.giftgiver):
             continue
@@ -89,6 +100,6 @@ def book(reservation: ReservationRequest, wishlists: list[Wishlist]):
         break
 
     if gift:
-        gift.book(reservation)
+        gift.reserve(reservation)
     else:
-        raise NotFound
+        raise NotFound("No wishlist with this gift available for this giftgiver found")

@@ -1,7 +1,7 @@
 import uuid
 from typing import Protocol
 
-from domain.models import ReservationRequest, Gift
+from domain.models import Gift, Wishlist
 
 
 class AbstractRepository(Protocol):
@@ -10,6 +10,10 @@ class AbstractRepository(Protocol):
 
     def get(self, id: uuid.UUID):
         pass
+
+    def list(self):
+        pass
+
 
 class SqlAlchemyRepository(AbstractRepository):
     def __init__(self, session):
@@ -21,4 +25,7 @@ class SqlAlchemyRepository(AbstractRepository):
     def get(self, id: uuid.UUID):
         gift = self.session.get(Gift, id)
         return gift
+
+    def list(self):
+        return self.session.query(Wishlist).all()
         
