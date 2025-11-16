@@ -6,7 +6,7 @@ from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Table, Uui
 from sqlalchemy.orm import registry, relationship
 from sqlalchemy.sql.functions import now
 
-from domain.models import Gift, ReservationRequest, User, Wishlist
+from app.domain.models import Gift, ReservationRequest, User, Wishlist
 
 mapper_registry = registry()
 metadata = mapper_registry.metadata

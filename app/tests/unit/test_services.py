@@ -1,10 +1,10 @@
 import uuid
 
 import pytest
-import service
-from repository import AbstractRepository
 
-from domain.models import Gift, NotFound, ReservationRequest, User, Wishlist
+from app.adapters.repository import AbstractRepository
+from app.domain.models import Gift, NotFound, ReservationRequest, User, Wishlist
+from app.service_layer import services
 
 
 class FakeRepository(AbstractRepository):
@@ -37,7 +37,7 @@ def test_can_reserve():
     wishlist.giftgivers = [User("giftgiver")]
     repo = FakeRepository([gift], [wishlist])
 
-    reserved = service.reserve(reservation_request, repo, FakeSession())
+    reserved = services.reserve(reservation_request, repo, FakeSession())
 
     assert reserved
 
@@ -50,7 +50,7 @@ def test_error_for_invalid_gift_id():
     repo = FakeRepository([gift], [wishlist])
 
     with pytest.raises(NotFound):
-        service.reserve(reservation_request, repo, FakeSession())
+        services.reserve(reservation_request, repo, FakeSession())
 
 def test_commits():
     gift = Gift("Teddy Bear")
@@ -61,6 +61,6 @@ def test_commits():
     repo = FakeRepository([gift], [wishlist])
     session = FakeSession()
 
-    service.reserve(reservation_request, repo, session)
+    services.reserve(reservation_request, repo, session)
 
     assert session.committed

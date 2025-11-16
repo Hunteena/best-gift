@@ -1,6 +1,6 @@
 import pytest
 
-from domain.models import Gift, NotAvailable, NotFound, ReservationRequest, User, Wishlist, reserve
+from app.domain.models import Gift, NotAvailable, NotFound, ReservationRequest, User, Wishlist, reserve
 
 
 def make_wishlist_and_reservation(gift_qty: int = 1, amount_to_reserve: int = 1):

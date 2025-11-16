@@ -1,6 +1,5 @@
-from repository import AbstractRepository
-
-import domain.models as domain
+import app.domain.models as domain
+from app.adapters.repository import AbstractRepository
 
 
 def reserve(request: domain.ReservationRequest, repo: AbstractRepository, session) -> bool:

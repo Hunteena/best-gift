@@ -1,7 +1,7 @@
 import uuid
 from typing import Protocol
 
-from domain.models import Gift, Wishlist
+from app.domain.models import Gift, Wishlist
 
 
 class AbstractRepository(Protocol):

@@ -17,7 +17,7 @@ select = [
 ]
 
 [lint.isort]
-known-first-party = ["domain"]
+known-first-party = ["app"]
 case-sensitive = true
 
 [lint.per-file-ignores]

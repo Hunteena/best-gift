@@ -1,13 +1,14 @@
 import time
 from pathlib import Path
 
-import config
 import pytest
 import requests
-from orm import metadata, start_mappers
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import clear_mappers, sessionmaker
+
+from app import config
+from app.adapters.orm import metadata, start_mappers
 
 
 @pytest.fixture
@@ -207,6 +208,6 @@ def add_data(postgres_session):
 
 @pytest.fixture
 def restart_api():
-    (Path(__file__).parent / "flask_app.py").touch()
+    (Path(__file__).parent.parent / "entrypoints" / "flask_app.py").touch()
     time.sleep(0.5)
     wait_for_webapp_to_come_up()

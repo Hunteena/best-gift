@@ -10,6 +10,6 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen 
 
 # Set working directory
-WORKDIR /code
+WORKDIR /app
 
-ENV FLASK_APP=flask_app.py FLASK_DEBUG=1 PYTHONUNBUFFERED=1
+ENV FLASK_APP=entrypoints/flask_app.py FLASK_DEBUG=1 PYTHONUNBUFFERED=1

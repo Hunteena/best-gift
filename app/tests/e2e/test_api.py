@@ -2,9 +2,10 @@ import random
 import string
 import uuid
 
-import config
 import pytest
 import requests
+
+from app import config
 
 
 def random_user_reference():

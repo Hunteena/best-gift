@@ -1,9 +1,9 @@
 import uuid
 
-from repository import SqlAlchemyRepository
 from sqlalchemy import text
 
-from domain.models import Gift, ReservationRequest
+from app.adapters.repository import SqlAlchemyRepository
+from app.domain.models import Gift, ReservationRequest
 
 
 def test_repository_can_save_gift(session):

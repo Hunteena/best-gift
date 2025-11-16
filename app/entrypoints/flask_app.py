@@ -1,12 +1,11 @@
-import config
-import orm
-import repository
-import service
 from flask import Flask, request
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-import domain.models as models
+from app import config
+from app.adapters import orm, repository
+from app.domain import models
+from app.service_layer import services
 
 orm.start_mappers()
 get_session = sessionmaker(bind=create_engine(config.get_postgres_uri()))
@@ -22,7 +21,7 @@ def reserve_endpoint():
     )
 
     try:
-        service.reserve(reservation_request, repo, session)
+        services.reserve(reservation_request, repo, session)
     except (models.NotFound, models.NotAvailable) as e:
         return  {"message": str(e)}, 400
 
