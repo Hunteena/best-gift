@@ -4,7 +4,7 @@ import pytest
 
 from app.adapters.repository import AbstractRepository
 from app.domain.models import Gift, NotFound, User, Wishlist
-from app.service_layer import services
+from app.service_layer import services, unit_of_work
 
 
 class FakeRepository(AbstractRepository):
@@ -33,54 +33,62 @@ class FakeRepository(AbstractRepository):
 
     def list(self):
         return self._wishlists
+    
 
-
-class FakeSession:
-    committed = False
+class FakeUnitOfWork(unit_of_work.AbstractUnitOfWork):
+    def __init__(self):
+        self.repo = FakeRepository([], [])
+        self.committed = False
 
     def commit(self):
         self.committed = True
 
+    def rollback(self):
+        pass
+
+
 def test_add_gift():
-    repo, session = FakeRepository([], []), FakeSession()
+    uow = FakeUnitOfWork()
 
-    gift_id = services.add_gift("Teddy Bear", "A fluffy teddy bear", 1, repo, session)
+    gift_id = services.add_gift("Teddy Bear", "A fluffy teddy bear", 1, uow)
 
-    assert repo.get(gift_id).id == gift_id
+    assert uow.repo.get(gift_id).id == gift_id
 
 def test_add_wishlist():
-    repo, session = FakeRepository([], []), FakeSession()
-    gift_id = services.add_gift("Teddy Bear", "A fluffy teddy bear", 1, repo, session)
+    uow = FakeUnitOfWork()
+    gift_id = services.add_gift("Teddy Bear", "A fluffy teddy bear", 1, uow)
 
-    services.add_wishlist("wishlist", "recipient", [gift_id], ["giftgiver"], repo, session)
-    wishlists = repo.list()
+    services.add_wishlist("wishlist", "recipient", [gift_id], ["giftgiver"], uow)
+    wishlists = uow.repo.list()
 
     assert wishlists
     assert len(wishlists) == 1
     assert wishlists.pop().gifts.pop().id == gift_id 
 
 def test_can_reserve():
-    repo, session = FakeRepository([], []), FakeSession()
-    gift_id = services.add_gift("Teddy Bear", "A fluffy teddy bear", 1, repo, session)
-    services.add_wishlist("wishlist", "recipient", [gift_id], ["giftgiver"], repo, session)
+    uow = FakeUnitOfWork()
+    gift_id = services.add_gift("Teddy Bear", "A fluffy teddy bear", 1, uow)
+    services.add_wishlist("wishlist", "recipient", [gift_id], ["giftgiver"], uow)
 
-    reserved = services.reserve(gift_id, "giftgiver", 1, repo, FakeSession())
+    reserved = services.reserve(gift_id, "giftgiver", 1, uow)
 
-    assert reserved
+    assert reserved is not None
+    assert reserved["id"] == gift_id
+    assert reserved["available_for_reservation"] == 0
 
 def test_error_for_invalid_gift_id():
-    repo, session = FakeRepository([], []), FakeSession()
-    gift_id = services.add_gift("Teddy Bear", "A fluffy teddy bear", 1, repo, session)
-    services.add_wishlist("wishlist", "recipient", [gift_id], ["giftgiver"], repo, session)
+    uow = FakeUnitOfWork()
+    gift_id = services.add_gift("Teddy Bear", "A fluffy teddy bear", 1, uow)
+    services.add_wishlist("wishlist", "recipient", [gift_id], ["giftgiver"], uow)
 
     with pytest.raises(NotFound):
-        services.reserve(uuid.uuid4(), "giftgiver", 1, repo, FakeSession())
+        services.reserve(uuid.uuid4(), "giftgiver", 1, uow)
 
 def test_commits():
-    repo, session = FakeRepository([], []), FakeSession()
-    gift_id = services.add_gift("Teddy Bear", "A fluffy teddy bear", 1, repo, session)
-    services.add_wishlist("wishlist", "recipient", [gift_id], ["giftgiver"], repo, session)
+    uow = FakeUnitOfWork()
+    gift_id = services.add_gift("Teddy Bear", "A fluffy teddy bear", 1, uow)
+    services.add_wishlist("wishlist", "recipient", [gift_id], ["giftgiver"], uow)
 
-    services.reserve(gift_id, "giftgiver", 1, repo, FakeSession())
+    services.reserve(gift_id, "giftgiver", 1, uow)
 
-    assert session.committed
+    assert uow.committed

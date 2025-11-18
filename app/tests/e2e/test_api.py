@@ -49,7 +49,7 @@ def test_happy_path_returns_201():
     r = requests.post(f"{url}/reserve", json=data)
 
     assert r.status_code == 201
-    assert r.json().get("available") == 0
+    assert r.json().get("available_for_reservation") == 0
 
 
 @pytest.mark.usefixtures("restart_api")
