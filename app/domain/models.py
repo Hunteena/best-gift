@@ -16,9 +16,14 @@ class User:
 
 @dataclasses.dataclass(unsafe_hash=True)
 class ReservationRequest:
-    gift: str
+    gift: uuid.UUID
     giftgiver: str
     amount: int
+
+    def __post_init__(self):
+        if not isinstance(self.gift, uuid.UUID):
+            self.gift = uuid.UUID(self.gift)
+    
 
 
 class Gift:
@@ -41,19 +46,23 @@ class Gift:
 
     def reserve(self, reservation: ReservationRequest):
         existing_reservation = self._get_giftgiver_reservation(reservation.giftgiver)
+        needed = reservation.amount
+        available = self.available_for_reservation
+        
         if existing_reservation:
             if existing_reservation == reservation:
                 return
-            if self.available_for_reservation + existing_reservation.amount >= reservation.amount:
-                self._reservations.discard(existing_reservation)
-                self._reservations.add(reservation)
-                return
-            else:
-                raise NotAvailable
-        if self.available_for_reservation >= reservation.amount:
+            # Temporarily free up previously reserved amount
+            available += existing_reservation.amount
+            self._reservations.discard(existing_reservation)
+        
+        if available >= needed:
             self._reservations.add(reservation)
         else:
-            raise NotAvailable
+            if existing_reservation:
+                # restore reservation since we couldn't update it
+                self._reservations.add(existing_reservation)
+            raise NotAvailable("Not enough available gifts to reserve the requested amount.")
 
     def __eq__(self, other):
         if not isinstance(other, Gift):
@@ -70,18 +79,17 @@ class Gift:
 class Wishlist:
     def __init__(self, user: User, title: str, date: datetime = None):
         self.id = uuid.uuid4()
-        self.user_reference = user.reference
+        self.user = user
         self.title = title
         self.date = date
         self.gifts: set[Gift] = set()
         self.giftgivers: set[User] = set()
 
-    def has_giftgiver(self, giftgiver: str) -> bool:
-        return giftgiver in (user.reference for user in self.giftgivers)
-
-    def get_gift(self, gift: str) -> Gift | None:
+    def get_gift_for_giftgiver(self, gift_id, giftgiver) -> Gift | None:
+        if not any(user.reference == giftgiver for user in self.giftgivers):
+            return None
         for g in self.gifts:
-            if str(g.id) == gift:
+            if g.id == gift_id:
                 return g
         return None
 
@@ -90,16 +98,13 @@ class Wishlist:
 
 
 def reserve(reservation: ReservationRequest, wishlists: list[Wishlist]):
-    gift = None
     if not wishlists:
         raise NotFound("No wishlists found")
     for wishlist in wishlists:
-        if not wishlist.has_giftgiver(reservation.giftgiver):
-            continue
-        gift = wishlist.get_gift(reservation.gift)
-        break
-
-    if gift:
-        gift.reserve(reservation)
+        if gift := wishlist.get_gift_for_giftgiver(reservation.gift, reservation.giftgiver):
+            break
     else:
         raise NotFound("No wishlist with this gift available for this giftgiver found")
+
+    gift.reserve(reservation)
+    return gift

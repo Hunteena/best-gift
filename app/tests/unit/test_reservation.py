@@ -9,7 +9,7 @@ def make_wishlist_and_reservation(gift_qty: int = 1, amount_to_reserve: int = 1)
     wishlist = Wishlist(User("recipient"),"wishlist")
     wishlist.gifts.add(gift)
     wishlist.giftgivers.add(giftgiver)
-    reservation = ReservationRequest(gift=str(gift.id), giftgiver=giftgiver.reference, amount=amount_to_reserve)
+    reservation = ReservationRequest(gift=gift.id, giftgiver=giftgiver.reference, amount=amount_to_reserve)
     return wishlist, reservation
 
 

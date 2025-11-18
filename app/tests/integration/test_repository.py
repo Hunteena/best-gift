@@ -54,4 +54,4 @@ def test_repository_can_retrieve_gift_with_reservations(session):
     assert retrieved.name == expected.name
     assert retrieved.description == expected.description
     assert retrieved.qty == expected.qty
-    assert retrieved._reservations == {ReservationRequest(gift_id.hex, "giftgiver_1", 2)}
+    assert retrieved._reservations == {ReservationRequest(gift_id, "giftgiver_1", 2)}

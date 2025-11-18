@@ -1,6 +1,7 @@
 
 
 import uuid
+from datetime import datetime
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Table, Uuid
 from sqlalchemy.orm import registry, relationship
@@ -15,66 +16,72 @@ reservation_requests = Table(
     'reservation_requests',
     metadata,
     Column[int]('id', Integer, primary_key=True, autoincrement=True),
-    Column('gift', String),
-    Column('giftgiver', String),
-    Column('amount', Integer),
+    Column[uuid.UUID]('gift', Uuid),
+    Column[str]('giftgiver', String),
+    Column[int]('amount', Integer),
 )
 
 gifts = Table(
     'gifts',
     metadata,
     Column[uuid.UUID]('id', Uuid, primary_key=True),
-    Column('name', String),
-    Column('description', String),
-    Column('qty', Integer),
+    Column[str]('name', String),
+    Column[str]('description', String),
+    Column[int]('qty', Integer),
 )
 
 reservations = Table(
     'reservations',
     metadata,
     Column[int]('id', Integer, primary_key=True, autoincrement=True),
-    Column('reservation_request_id', Integer, ForeignKey('reservation_requests.id')),
+    Column[int]('reservation_request_id', Integer, ForeignKey('reservation_requests.id')),
     Column[uuid.UUID]('gift_id', Uuid, ForeignKey('gifts.id')),
 )
 
 users = Table(
     'users',
     metadata,
-    Column('reference', String, primary_key=True)
+    Column[str]('reference', String, primary_key=True)
 )
 
 wishlists = Table(
     'wishlists',
     metadata,
-    Column('id', Uuid, primary_key=True),
-    Column('user_reference', String, ForeignKey('users.reference')),
-    Column('title', String),
-    Column('date', DateTime, default=now()),
+    Column[uuid.UUID]('id', Uuid, primary_key=True),
+    Column[str]('user_reference', String, ForeignKey('users.reference')),
+    Column[str]('title', String),
+    Column[datetime]('date', DateTime, default=now()),
 )
 
 wishlist_gifts = Table(
     'wishlist_gifts',
     metadata,
-    Column('wishlist_id', Uuid, ForeignKey('wishlists.id')),
-    Column('gift_id', Uuid, ForeignKey('gifts.id')),
+    Column[uuid.UUID]('wishlist_id', Uuid, ForeignKey('wishlists.id'), primary_key=True),
+    Column[uuid.UUID]('gift_id', Uuid, ForeignKey('gifts.id'), primary_key=True),
 )
 
 wishlist_giftgivers = Table(
     'wishlist_giftgivers',
     metadata,
-    Column('wishlist_id', Uuid, ForeignKey('wishlists.id')),
-    Column('giftgiver_reference', String, ForeignKey('users.reference')),
+    Column[uuid.UUID]('wishlist_id', Uuid, ForeignKey('wishlists.id'), primary_key=True),
+    Column[str]('giftgiver_reference', String, ForeignKey('users.reference'), primary_key=True),
 )
 
 def start_mappers():
-    reservation_requests_mapper = mapper_registry.map_imperatively(ReservationRequest, reservation_requests)
-    mapper_registry.map_imperatively(User, users)
+    mapper_registry.map_imperatively(ReservationRequest, reservation_requests)
+    mapper_registry.map_imperatively(
+        User, 
+        users,
+        # properties={
+        #     'wishlists': relationship()
+        # }
+        )
     mapper_registry.map_imperatively(
         Gift,
         gifts,
         properties={
             '_reservations': relationship(
-                reservation_requests_mapper,
+                ReservationRequest,
                 secondary=reservations,
                 collection_class=set,
             )
@@ -84,6 +91,9 @@ def start_mappers():
         Wishlist,
         wishlists,
         properties={
+            "user": relationship(
+                User
+            ),
             "gifts": relationship(
                 Gift,
                 secondary=wishlist_gifts,
