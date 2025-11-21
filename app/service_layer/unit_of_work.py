@@ -22,7 +22,7 @@ class AbstractUnitOfWork(abc.ABC):
 
     @abc.abstractmethod
     def rollback(self):
-        raise NotImplementedError  
+        raise NotImplementedError
 
 
 DEFAULT_SESSION_FACTORY = sessionmaker(

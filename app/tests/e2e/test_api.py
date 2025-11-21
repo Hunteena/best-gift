@@ -9,17 +9,15 @@ from app import config
 
 
 def random_user_reference():
-    return ''.join(random.choices(string.ascii_letters + string.digits, k=10))
+    return "".join(random.choices(string.ascii_letters + string.digits, k=10))
+
 
 def post_to_add_gift(name="Gift", description=None, qty=1):
     url = f"{config.get_api_url()}/gift"
-    data = {
-        "name": name,
-        "description": description,
-        "qty": qty
-    }
+    data = {"name": name, "description": description, "qty": qty}
     response = requests.post(url, json=data)
     return response
+
 
 def post_to_add_wishlist(title="Wishlist", user_reference=None, gifts=None, giftgivers=None):
     url = f"{config.get_api_url()}/wishlist"
@@ -32,6 +30,7 @@ def post_to_add_wishlist(title="Wishlist", user_reference=None, gifts=None, gift
     response = requests.post(url, json=data)
     return response
 
+
 @pytest.mark.usefixtures("postgres_db")
 @pytest.mark.usefixtures("restart_api")
 def test_happy_path_returns_201():
@@ -39,7 +38,7 @@ def test_happy_path_returns_201():
     gift1_id = gift_response.json().get("id")
     gift_response = post_to_add_gift("gift2", None, 1)
     gift2_id = gift_response.json().get("id")
-    
+
     post_to_add_wishlist("Test Wishlist 1", "recipient", [gift1_id], ["giftgiver"])
     post_to_add_wishlist("Test Wishlist 2", "recipient", [gift2_id], ["giftgiver"])
     post_to_add_wishlist("Test Wishlist 3", "recipient", [gift1_id], ["other giftgiver"])

@@ -33,7 +33,7 @@ class FakeRepository(AbstractRepository):
 
     def list(self):
         return self._wishlists
-    
+
 
 class FakeUnitOfWork(unit_of_work.AbstractUnitOfWork):
     def __init__(self):
@@ -54,6 +54,7 @@ def test_add_gift():
 
     assert uow.repo.get(gift_id).id == gift_id
 
+
 def test_add_wishlist():
     uow = FakeUnitOfWork()
     gift_id = services.add_gift("Teddy Bear", "A fluffy teddy bear", 1, uow)
@@ -63,7 +64,8 @@ def test_add_wishlist():
 
     assert wishlists
     assert len(wishlists) == 1
-    assert wishlists.pop().gifts.pop().id == gift_id 
+    assert wishlists.pop().gifts.pop().id == gift_id
+
 
 def test_can_reserve():
     uow = FakeUnitOfWork()
@@ -76,6 +78,7 @@ def test_can_reserve():
     assert reserved["id"] == gift_id
     assert reserved["available_for_reservation"] == 0
 
+
 def test_error_for_invalid_gift_id():
     uow = FakeUnitOfWork()
     gift_id = services.add_gift("Teddy Bear", "A fluffy teddy bear", 1, uow)
@@ -83,6 +86,7 @@ def test_error_for_invalid_gift_id():
 
     with pytest.raises(NotFound):
         services.reserve(uuid.uuid4(), "giftgiver", 1, uow)
+
 
 def test_commits():
     uow = FakeUnitOfWork()

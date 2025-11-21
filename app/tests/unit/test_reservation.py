@@ -6,7 +6,7 @@ from app.domain.models import Gift, NotAvailable, NotFound, ReservationRequest, 
 def make_wishlist_and_reservation(gift_qty: int = 1, amount_to_reserve: int = 1):
     gift = Gift("gift", qty=gift_qty)
     giftgiver = User("giftgiver")
-    wishlist = Wishlist(User("recipient"),"wishlist")
+    wishlist = Wishlist(User("recipient"), "wishlist")
     wishlist.gifts.add(gift)
     wishlist.giftgivers.add(giftgiver)
     reservation = ReservationRequest(gift=gift.id, giftgiver=giftgiver.reference, amount=amount_to_reserve)
@@ -46,12 +46,14 @@ def test_update_reservation():
 
     assert wishlist.gifts.pop().available_for_reservation == 1
 
+
 def test_cannot_reserve_if_is_not_wishlist_giftgiver():
     wishlist, _ = make_wishlist_and_reservation()
     reservation = ReservationRequest(str(wishlist.gifts.pop().id), "random user", 1)
 
     with pytest.raises(NotFound):
         reserve(reservation, [wishlist])
+
 
 def test_cannot_reserve_if_gift_not_found():
     wishlist, reservation = make_wishlist_and_reservation()

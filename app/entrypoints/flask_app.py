@@ -23,6 +23,7 @@ def add_gift_endpoint():
     gift_id = services.add_gift(name, description, qty, unit_of_work.SqlAlchemyUnitOfWork())
     return {"id": str(gift_id)}, 201
 
+
 @app.route("/wishlist", methods=["POST"])
 def add_wishlist_endpoint():
     data = request.json
@@ -36,17 +37,16 @@ def add_wishlist_endpoint():
     return {"message": "Wishlist created"}, 201
 
 
-
 @app.route("/reserve", methods=["POST"])
 def reserve_endpoint():
     try:
         reserved = services.reserve(
-            request.json["gift"], 
-            request.json["giftgiver"], 
-            request.json["amount"], 
+            request.json["gift"],
+            request.json["giftgiver"],
+            request.json["amount"],
             unit_of_work.SqlAlchemyUnitOfWork(),
-            )
+        )
     except (NotFound, NotAvailable) as e:
-        return  {"message": str(e)}, 400
+        return {"message": str(e)}, 400
 
     return reserved, 201

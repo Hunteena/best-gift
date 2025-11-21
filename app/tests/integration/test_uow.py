@@ -7,14 +7,12 @@ from app.domain.models import ReservationRequest
 from app.service_layer import unit_of_work
 
 
-def insert_gift(session, id: uuid.UUID, name: str, description:str, qty: int):
+def insert_gift(session, id: uuid.UUID, name: str, description: str, qty: int):
     session.execute(
-        text(
-            "INSERT INTO gifts (id, name, description, qty)"
-            " VALUES (:id, :name, :description, :qty)"
-        ),
+        text("INSERT INTO gifts (id, name, description, qty) VALUES (:id, :name, :description, :qty)"),
         dict(id=id.hex, name=name, description=description, qty=qty),
     )
+
 
 def get_available_for_reservation(session, gift_id: uuid.UUID):
     [[result]] = session.execute(
@@ -26,9 +24,10 @@ def get_available_for_reservation(session, gift_id: uuid.UUID):
             "WHERE g.id = :gift_id "
             "GROUP BY g.id"
         ),
-        dict(gift_id=gift_id.hex)
+        dict(gift_id=gift_id.hex),
     )
     return result
+
 
 def test_uow_can_retrieve_a_gift_and_reserve_it(session_factory):
     session = session_factory()
@@ -45,6 +44,7 @@ def test_uow_can_retrieve_a_gift_and_reserve_it(session_factory):
 
     available = get_available_for_reservation(session, gift_id)
     assert available == 0
+
 
 def test_rolls_back_uncommitted_work_by_default(session_factory):
     uow = unit_of_work.SqlAlchemyUnitOfWork(session_factory)

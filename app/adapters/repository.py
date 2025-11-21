@@ -35,4 +35,3 @@ class SqlAlchemyRepository(AbstractRepository):
 
     def list(self):
         return self.session.query(Wishlist).all()
-        

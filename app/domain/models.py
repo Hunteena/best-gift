@@ -6,8 +6,10 @@ from datetime import datetime
 class NotAvailable(Exception):
     pass
 
+
 class NotFound(Exception):
     pass
+
 
 @dataclasses.dataclass(unsafe_hash=True)
 class User:
@@ -23,7 +25,6 @@ class ReservationRequest:
     def __post_init__(self):
         if not isinstance(self.gift, uuid.UUID):
             self.gift = uuid.UUID(self.gift)
-    
 
 
 class Gift:
@@ -48,14 +49,14 @@ class Gift:
         existing_reservation = self._get_giftgiver_reservation(reservation.giftgiver)
         needed = reservation.amount
         available = self.available_for_reservation
-        
+
         if existing_reservation:
             if existing_reservation == reservation:
                 return
             # Temporarily free up previously reserved amount
             available += existing_reservation.amount
             self._reservations.discard(existing_reservation)
-        
+
         if available >= needed:
             self._reservations.add(reservation)
         else:
