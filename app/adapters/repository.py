@@ -1,7 +1,7 @@
 import uuid
 from typing import Protocol
 
-from app.domain.models import Gift, User, Wishlist
+from app.domain.models import Gift, Wishlist
 
 
 class AbstractRepository(Protocol):
@@ -28,10 +28,6 @@ class SqlAlchemyRepository(AbstractRepository):
     def get(self, id: uuid.UUID):
         gift = self.session.get(Gift, id)
         return gift
-
-    def get_user_by_reference(self, reference: str):
-        user = self.session.get(User, reference)
-        return user
 
     def list(self):
         return self.session.query(Wishlist).all()

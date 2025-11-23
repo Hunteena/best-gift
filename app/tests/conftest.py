@@ -23,6 +23,10 @@ def session_factory(in_memory_db):
     start_mappers()
     yield sessionmaker(bind=in_memory_db)
     clear_mappers()
+    from app.domain.models import Wishlist
+
+    if hasattr(Wishlist, "giftgivers"):
+        del Wishlist.giftgivers
 
 
 @pytest.fixture
@@ -56,14 +60,8 @@ def postgres_db():
     engine = create_engine(config.get_postgres_uri())
     wait_for_postgres_to_come_up(engine)
     metadata.create_all(engine)
-    return engine
-
-
-@pytest.fixture
-def postgres_session(postgres_db):
-    start_mappers()
-    yield sessionmaker(bind=postgres_db)()
-    clear_mappers()
+    yield engine
+    metadata.drop_all(engine)
 
 
 @pytest.fixture

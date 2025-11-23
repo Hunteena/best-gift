@@ -3,7 +3,7 @@ import uuid
 import pytest
 
 from app.adapters.repository import AbstractRepository
-from app.domain.models import Gift, NotFound, User, Wishlist
+from app.domain.models import Gift, NotFound, Wishlist
 from app.service_layer import services, unit_of_work
 
 
@@ -11,7 +11,7 @@ class FakeRepository(AbstractRepository):
     def __init__(self, gifts, wishlists):
         self._gifts = set(gifts)
         self._wishlists = set(wishlists)
-        self._users = set([User("recipient")])
+        self._users = set(["recipient"])
 
     def add(self, obj):
         match obj:
@@ -19,8 +19,6 @@ class FakeRepository(AbstractRepository):
                 self._gifts.add(obj)
             case Wishlist():
                 self._wishlists.add(obj)
-            case User():
-                self._users.add(obj)
             case _:
                 raise NotImplementedError
 
@@ -28,7 +26,7 @@ class FakeRepository(AbstractRepository):
         return next((gift for gift in self._gifts if gift.id == id), None)
 
     def get_user_by_reference(self, reference: str):
-        user = next((u for u in self._users if u.reference == reference), None)
+        user = next((u for u in self._users if u == reference), None)
         return user
 
     def list(self):

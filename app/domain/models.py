@@ -11,9 +11,8 @@ class NotFound(Exception):
     pass
 
 
-@dataclasses.dataclass(unsafe_hash=True)
-class User:
-    reference: str
+class AlreadyExists(Exception):
+    pass
 
 
 @dataclasses.dataclass(unsafe_hash=True)
@@ -52,7 +51,7 @@ class Gift:
 
         if existing_reservation:
             if existing_reservation == reservation:
-                return
+                raise AlreadyExists(f"Reservation {reservation} already exists")
             # Temporarily free up previously reserved amount
             available += existing_reservation.amount
             self._reservations.discard(existing_reservation)
@@ -78,16 +77,16 @@ class Gift:
 
 
 class Wishlist:
-    def __init__(self, user: User, title: str, date: datetime = None):
+    def __init__(self, user: str, title: str, date: datetime = None):
         self.id = uuid.uuid4()
         self.user = user
         self.title = title
         self.date = date
         self.gifts: set[Gift] = set()
-        self.giftgivers: set[User] = set()
+        self.giftgivers: set[str] = set()
 
     def get_gift_for_giftgiver(self, gift_id, giftgiver) -> Gift | None:
-        if not any(user.reference == giftgiver for user in self.giftgivers):
+        if not any(user == giftgiver for user in self.giftgivers):
             return None
         for g in self.gifts:
             if g.id == gift_id:
@@ -95,7 +94,7 @@ class Wishlist:
         return None
 
     def __repr__(self):
-        return f"<Wishlist: {self.gifts}, {self.giftgivers}>"
+        return f"<Wishlist {self.id}: {self.gifts}, {self.giftgivers}>"
 
 
 def reserve(reservation: ReservationRequest, wishlists: list[Wishlist]):

@@ -1,14 +1,9 @@
 from flask import Flask, request
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 
-from app import config
 from app.adapters import orm
-from app.domain.models import NotAvailable, NotFound
 from app.service_layer import services, unit_of_work
 
 orm.start_mappers()
-get_session = sessionmaker(bind=create_engine(config.get_postgres_uri()))
 app = Flask(__name__)
 
 
@@ -46,7 +41,7 @@ def reserve_endpoint():
             request.json["amount"],
             unit_of_work.SqlAlchemyUnitOfWork(),
         )
-    except (NotFound, NotAvailable) as e:
+    except Exception as e:
         return {"message": str(e)}, 400
 
     return reserved, 201
