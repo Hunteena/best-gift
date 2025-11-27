@@ -1,6 +1,8 @@
 import uuid
 from typing import Protocol
 
+from sqlalchemy import select
+
 from app.domain.models import Gift, Wishlist
 
 
@@ -11,23 +13,39 @@ class AbstractRepository(Protocol):
     def get(self, id: uuid.UUID):
         pass
 
-    def get_user_by_reference(self, reference: str):
-        pass
-
     def list(self):
         pass
 
 
-class SqlAlchemyRepository(AbstractRepository):
+class GiftRepository(AbstractRepository):
     def __init__(self, session):
         self.session = session
 
-    def add(self, obj):
-        self.session.add(obj)
+    def add(self, gift):
+        self.session.add(gift)
 
     def get(self, id: uuid.UUID):
         gift = self.session.get(Gift, id)
         return gift
 
     def list(self):
-        return self.session.query(Wishlist).all()
+        return self.session.query(Gift).all()
+
+
+class WishlistRepository(AbstractRepository):
+    def __init__(self, session):
+        self.session = session
+
+    def add(self, wishlist):
+        self.session.add(wishlist)
+
+    def get(self, id: uuid.UUID):
+        wishlist = self.session.get(Wishlist, id)
+        return wishlist
+
+    def list(self, giftgiver: str | None = None):
+        if giftgiver:
+            stmt = select(Wishlist).where(Wishlist.giftgivers == giftgiver)
+        else:
+            stmt = select(Wishlist)
+        return self.session.scalars(stmt)

@@ -51,6 +51,7 @@ def test_happy_path_returns_201():
     assert r.json().get("available_for_reservation") == 0
 
 
+@pytest.mark.usefixtures("postgres_db")
 @pytest.mark.usefixtures("restart_api")
 def test_unhappy_path_returns_400_and_error():
     data = {"gift": uuid.uuid4().hex, "giftgiver": random_user_reference(), "amount": 1}

@@ -85,25 +85,20 @@ class Wishlist:
         self.gifts: set[Gift] = set()
         self.giftgivers: set[str] = set()
 
-    def get_gift_for_giftgiver(self, gift_id, giftgiver) -> Gift | None:
-        if not any(user == giftgiver for user in self.giftgivers):
-            return None
-        for g in self.gifts:
-            if g.id == gift_id:
-                return g
-        return None
-
     def __repr__(self):
         return f"<Wishlist {self.id}: {self.gifts}, {self.giftgivers}>"
 
 
 def reserve(reservation: ReservationRequest, wishlists: list[Wishlist]):
-    if not wishlists:
-        raise NotFound("No wishlists found")
-    for wishlist in wishlists:
-        if gift := wishlist.get_gift_for_giftgiver(reservation.gift, reservation.giftgiver):
-            break
-    else:
+    gift = next(
+        (
+            candidate_gift
+            for wishlist in wishlists if reservation.giftgiver in wishlist.giftgivers
+            for candidate_gift in wishlist.gifts if candidate_gift.id == reservation.gift
+        ),
+        None,
+    )
+    if gift is None:
         raise NotFound("No wishlist with this gift available for this giftgiver found")
 
     gift.reserve(reservation)

@@ -8,7 +8,8 @@ from app.adapters import repository
 
 
 class AbstractUnitOfWork(abc.ABC):
-    repo: repository.AbstractRepository
+    gifts: repository.AbstractRepository
+    wishlists: repository.AbstractRepository
 
     def __enter__(self) -> "AbstractUnitOfWork":
         return self
@@ -38,7 +39,8 @@ class SqlAlchemyUnitOfWork(AbstractUnitOfWork):
 
     def __enter__(self):
         self.session = self.session_factory()
-        self.repo = repository.SqlAlchemyRepository(self.session)
+        self.gifts = repository.GiftRepository(self.session)
+        self.wishlists = repository.WishlistRepository(self.session)
         return super().__enter__()
 
     def __exit__(self, *args):

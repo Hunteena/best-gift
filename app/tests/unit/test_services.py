@@ -3,39 +3,44 @@ import uuid
 import pytest
 
 from app.adapters.repository import AbstractRepository
-from app.domain.models import Gift, NotFound, Wishlist
+from app.domain.models import NotFound
 from app.service_layer import services, unit_of_work
 
 
-class FakeRepository(AbstractRepository):
-    def __init__(self, gifts, wishlists):
-        self._gifts = set(gifts)
-        self._wishlists = set(wishlists)
-        self._users = set(["recipient"])
+class FakeGiftRepository(AbstractRepository):
+    def __init__(self, gifts=None):
+        self._gifts = set(gifts or [])
 
-    def add(self, obj):
-        match obj:
-            case Gift():
-                self._gifts.add(obj)
-            case Wishlist():
-                self._wishlists.add(obj)
-            case _:
-                raise NotImplementedError
+    def add(self, gift):
+        self._gifts.add(gift)
 
     def get(self, id: uuid.UUID):
         return next((gift for gift in self._gifts if gift.id == id), None)
 
-    def get_user_by_reference(self, reference: str):
-        user = next((u for u in self._users if u == reference), None)
-        return user
-
     def list(self):
-        return self._wishlists
+        return list(self._gifts)
+
+
+class FakeWishlistRepository(AbstractRepository):
+    def __init__(self, wishlists=None):
+        self._wishlists = set(wishlists or [])
+
+    def add(self, wishlist):
+        self._wishlists.add(wishlist)
+
+    def get(self, id: uuid.UUID):
+        return next((wishlist for wishlist in self._wishlists if wishlist.id == id), None)
+
+    def list(self, giftgiver: str = None):
+        if giftgiver is None:
+            return list(self._wishlists)
+        return [wishlist for wishlist in self._wishlists if giftgiver in wishlist.giftgivers]
 
 
 class FakeUnitOfWork(unit_of_work.AbstractUnitOfWork):
     def __init__(self):
-        self.repo = FakeRepository([], [])
+        self.gifts = FakeGiftRepository([])
+        self.wishlists = FakeWishlistRepository([])
         self.committed = False
 
     def commit(self):
@@ -50,7 +55,7 @@ def test_add_gift():
 
     gift_id = services.add_gift("Teddy Bear", "A fluffy teddy bear", 1, uow)
 
-    assert uow.repo.get(gift_id).id == gift_id
+    assert uow.gifts.get(gift_id).id == gift_id
 
 
 def test_add_wishlist():
@@ -58,7 +63,7 @@ def test_add_wishlist():
     gift_id = services.add_gift("Teddy Bear", "A fluffy teddy bear", 1, uow)
 
     services.add_wishlist("wishlist", "recipient", [gift_id], ["giftgiver"], uow)
-    wishlists = uow.repo.list()
+    wishlists = uow.wishlists.list()
 
     assert wishlists
     assert len(wishlists) == 1

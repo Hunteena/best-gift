@@ -14,7 +14,7 @@ def add_gift(
 ) -> uuid.UUID:
     with uow:
         gift = Gift(name, description, qty)
-        uow.repo.add(gift)
+        uow.gifts.add(gift)
         uow.commit()
         return gift.id
 
@@ -28,10 +28,10 @@ def add_wishlist(
 ) -> None:
     with uow:
         wishlist = Wishlist(title=title, user=user_reference)
-        wishlist.gifts = set(uow.repo.get(id=g) for g in (gifts or []))
+        wishlist.gifts = set(uow.gifts.get(id=g) for g in (gifts or []))
         wishlist.giftgivers = wishlist.giftgivers.union(giftgivers)
 
-        uow.repo.add(wishlist)
+        uow.wishlists.add(wishlist)
         uow.commit()
 
 
@@ -43,7 +43,7 @@ def reserve(
 ) -> Gift:
     request = ReservationRequest(gift_id, giftgiver, amount)
     with uow:
-        wishlists = uow.repo.list()
+        wishlists = uow.wishlists.list()
         gift = domain_reserve(request, wishlists)
         reserved = {"id": gift.id, "name": gift.name, "available_for_reservation": gift.available_for_reservation}
         uow.commit()

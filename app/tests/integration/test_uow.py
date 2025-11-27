@@ -37,7 +37,7 @@ def test_uow_can_retrieve_a_gift_and_reserve_it(session_factory):
     uow = unit_of_work.SqlAlchemyUnitOfWork(session_factory)
 
     with uow:
-        gift = uow.repo.get(id=gift_id)
+        gift = uow.gifts.get(id=gift_id)
         reservation_request = ReservationRequest(gift_id, "giftgiver", 1)
         gift.reserve(reservation_request)
         uow.commit()
