@@ -1,6 +1,7 @@
 import uuid
 from collections.abc import Iterable
 
+from app.adapters.orm import User
 from app.domain.models import Gift, ReservationRequest, Wishlist
 from app.domain.models import reserve as domain_reserve
 from app.service_layer import unit_of_work
@@ -28,8 +29,17 @@ def add_wishlist(
 ) -> None:
     with uow:
         wishlist = Wishlist(title=title, user=user_reference)
-        wishlist.gifts = set(uow.gifts.get(id=g) for g in (gifts or []))
-        wishlist.giftgivers = wishlist.giftgivers.union(giftgivers)
+        wishlist.gifts = set()
+        for gift_id in gifts:
+            if gift := uow.gifts.get(gift_id):
+                wishlist.gifts.add(gift)
+        wishlist.users = set()
+        for new_user in giftgivers:
+            user = uow.users.get(new_user)
+            if not user:
+                user = User(new_user)
+                uow.users.add(user)
+            wishlist.users.add(user)
 
         uow.wishlists.add(wishlist)
         uow.commit()

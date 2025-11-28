@@ -61,7 +61,7 @@ def postgres_db():
     wait_for_postgres_to_come_up(engine)
     metadata.create_all(engine)
     yield engine
-    metadata.drop_all(engine)
+    # metadata.drop_all(engine)
 
 
 @pytest.fixture

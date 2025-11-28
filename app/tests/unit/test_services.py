@@ -26,6 +26,8 @@ class FakeWishlistRepository(AbstractRepository):
         self._wishlists = set(wishlists or [])
 
     def add(self, wishlist):
+        # wishlist.giftgivers is association_proxy for wishlist.users
+        wishlist.giftgivers = list(user.reference for user in wishlist.users)
         self._wishlists.add(wishlist)
 
     def get(self, id: uuid.UUID):
@@ -37,10 +39,25 @@ class FakeWishlistRepository(AbstractRepository):
         return [wishlist for wishlist in self._wishlists if giftgiver in wishlist.giftgivers]
 
 
+class FakeUserRepository(AbstractRepository):
+    def __init__(self, users=None):
+        self._users = set(users or [])
+
+    def add(self, user):
+        self._users.add(user)
+
+    def get(self, reference: str):
+        return next((user for user in self._users if user.reference == reference), None)
+
+    def list(self):
+        return list(self._users)
+
+
 class FakeUnitOfWork(unit_of_work.AbstractUnitOfWork):
     def __init__(self):
         self.gifts = FakeGiftRepository([])
         self.wishlists = FakeWishlistRepository([])
+        self.users = FakeUserRepository([])
         self.committed = False
 
     def commit(self):

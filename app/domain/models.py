@@ -93,8 +93,10 @@ def reserve(reservation: ReservationRequest, wishlists: list[Wishlist]):
     gift = next(
         (
             candidate_gift
-            for wishlist in wishlists if reservation.giftgiver in wishlist.giftgivers
-            for candidate_gift in wishlist.gifts if candidate_gift.id == reservation.gift
+            for wishlist in wishlists
+            if reservation.giftgiver in wishlist.giftgivers
+            for candidate_gift in wishlist.gifts
+            if candidate_gift.id == reservation.gift
         ),
         None,
     )

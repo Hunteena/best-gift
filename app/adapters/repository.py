@@ -3,6 +3,7 @@ from typing import Protocol
 
 from sqlalchemy import select
 
+from app.adapters.orm import User
 from app.domain.models import Gift, Wishlist
 
 
@@ -48,4 +49,19 @@ class WishlistRepository(AbstractRepository):
             stmt = select(Wishlist).where(Wishlist.giftgivers == giftgiver)
         else:
             stmt = select(Wishlist)
+        return self.session.scalars(stmt)
+
+
+class UserRepository(AbstractRepository):
+    def __init__(self, session):
+        self.session = session
+
+    def add(self, user):
+        self.session.add(user)
+
+    def get(self, reference: str):
+        return self.session.get(User, reference)
+
+    def list(self):
+        stmt = select(User)
         return self.session.scalars(stmt)

@@ -105,7 +105,7 @@ def start_mappers():
             ),
         },
     )
-    Wishlist.giftgivers = association_proxy("users", "reference")
+    Wishlist.giftgivers = association_proxy("users", "reference", creator=None)
     # IMPORTANT: If you add more association_proxy attributes to mapped classes,
     # remember to manually clear them in pytest fixtures after close_mapper()
     # to prevent side effects between tests.
