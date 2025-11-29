@@ -1,15 +1,10 @@
-import random
-import string
 import uuid
 
 import pytest
 import requests
 
 from app import config
-
-
-def random_user_reference():
-    return "".join(random.choices(string.ascii_letters + string.digits, k=10))
+from app.tests.random_refs import random_user_reference
 
 
 def post_to_add_gift(name="Gift", description=None, qty=1):

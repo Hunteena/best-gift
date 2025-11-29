@@ -77,7 +77,7 @@ def test_wishlistrepository_lists_only_wishlists_with_specific_giftgiver(session
 
     session.execute(
         text(
-            "INSERT INTO wishlist_giftgivers (wishlist_id, giftgiver_reference)" 
+            "INSERT INTO wishlist_giftgivers (wishlist_id, giftgiver_reference)"
             "VALUES (:wishlist_id, :giftgiver_reference)"
         ),
         [

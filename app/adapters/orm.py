@@ -38,6 +38,7 @@ gifts = Table(
     Column[str]("name", String),
     Column[str]("description", String),
     Column[int]("qty", Integer),
+    Column("version_number", Integer, nullable=False, server_default="0"),
 )
 
 reservations = Table(

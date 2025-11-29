@@ -27,12 +27,13 @@ class ReservationRequest:
 
 
 class Gift:
-    def __init__(self, name: str, description: str = None, qty: int = 1):
+    def __init__(self, name: str, description: str = None, qty: int = 1, version_number: int = 0):
         self.id = uuid.uuid4()
         self.name = name
         self.description = description
         self.qty = qty
         self._reservations: set[ReservationRequest] = set()
+        self.version_number = version_number
 
     @property
     def available_for_reservation(self) -> int:
@@ -63,6 +64,8 @@ class Gift:
                 # restore reservation since we couldn't update it
                 self._reservations.add(existing_reservation)
             raise NotAvailable("Not enough available gifts to reserve the requested amount.")
+
+        self.version_number += 1
 
     def __eq__(self, other):
         if not isinstance(other, Gift):
